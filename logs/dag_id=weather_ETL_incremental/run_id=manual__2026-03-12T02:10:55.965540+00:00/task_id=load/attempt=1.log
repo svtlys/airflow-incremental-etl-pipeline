@@ -1,0 +1,71 @@
+[2026-03-12T02:10:57.893+0000] {taskinstance.py:1956} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: weather_ETL_incremental.load manual__2026-03-12T02:10:55.965540+00:00 [queued]>
+[2026-03-12T02:10:57.896+0000] {taskinstance.py:1956} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: weather_ETL_incremental.load manual__2026-03-12T02:10:55.965540+00:00 [queued]>
+[2026-03-12T02:10:57.896+0000] {taskinstance.py:2170} INFO - Starting attempt 1 of 1
+[2026-03-12T02:10:57.899+0000] {taskinstance.py:2191} INFO - Executing <Task(_PythonDecoratedOperator): load> on 2026-03-12 02:10:55.965540+00:00
+[2026-03-12T02:10:57.901+0000] {standard_task_runner.py:60} INFO - Started process 376 to run task
+[2026-03-12T02:10:57.903+0000] {standard_task_runner.py:87} INFO - Running: ['***', 'tasks', 'run', 'weather_ETL_incremental', 'load', 'manual__2026-03-12T02:10:55.965540+00:00', '--job-id', '9', '--raw', '--subdir', 'DAGS_FOLDER/hw6_placeholder.py', '--cfg-path', '/tmp/tmpwi3cxbos']
+[2026-03-12T02:10:57.903+0000] {standard_task_runner.py:88} INFO - Job 9: Subtask load
+[2026-03-12T02:10:57.917+0000] {task_command.py:423} INFO - Running <TaskInstance: weather_ETL_incremental.load manual__2026-03-12T02:10:55.965540+00:00 [running]> on host fe172e0875da
+[2026-03-12T02:10:57.942+0000] {taskinstance.py:2480} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='weather_ETL_incremental' AIRFLOW_CTX_TASK_ID='load' AIRFLOW_CTX_EXECUTION_DATE='2026-03-12T02:10:55.965540+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-03-12T02:10:55.965540+00:00'
+[2026-03-12T02:10:57.943+0000] {logging_mixin.py:188} INFO - ========= Updating 2026-03-12's data ===========
+[2026-03-12T02:10:57.945+0000] {base.py:83} INFO - Using connection ID 'snowflake_conn' for task execution.
+[2026-03-12T02:10:57.946+0000] {connection.py:370} INFO - Snowflake Connector for Python Version: 3.6.0, Python Version: 3.8.18, Platform: Linux-6.12.69-linuxkit-aarch64-with-glibc2.34
+[2026-03-12T02:10:57.946+0000] {connection.py:1171} INFO - This connection is in OCSP Fail Open Mode. TLS Certificates would be checked for validity and revocation status. Any other Certificate Revocation related exceptions or OCSP Responder failures would be disregarded in favor of connectivity.
+[2026-03-12T02:10:58.516+0000] {cursor.py:1028} INFO - query: [BEGIN;]
+[2026-03-12T02:10:58.735+0000] {cursor.py:1041} INFO - query execution done
+[2026-03-12T02:10:58.736+0000] {cursor.py:1205} INFO - Number of results in first chunk: 1
+[2026-03-12T02:10:58.737+0000] {cursor.py:1028} INFO - query: [CREATE TABLE IF NOT EXISTS USER_DB_BULLFROG.RAW.weather_data_incremental ( date ...]
+[2026-03-12T02:10:58.907+0000] {cursor.py:1041} INFO - query execution done
+[2026-03-12T02:10:58.908+0000] {cursor.py:1205} INFO - Number of results in first chunk: 1
+[2026-03-12T02:10:58.909+0000] {cursor.py:1028} INFO - query: [DELETE FROM USER_DB_BULLFROG.RAW.weather_data_incremental WHERE date >= '2026-03...]
+[2026-03-12T02:10:59.533+0000] {cursor.py:1041} INFO - query execution done
+[2026-03-12T02:10:59.534+0000] {cursor.py:1028} INFO - query: [USE SCHEMA USER_DB_BULLFROG.RAW]
+[2026-03-12T02:10:59.668+0000] {cursor.py:1041} INFO - query execution done
+[2026-03-12T02:10:59.669+0000] {cursor.py:1205} INFO - Number of results in first chunk: 1
+[2026-03-12T02:10:59.670+0000] {cursor.py:1028} INFO - query: [CREATE TEMPORARY STAGE TEMP_STAGE_weather_data_incremental]
+[2026-03-12T02:10:59.851+0000] {cursor.py:1041} INFO - query execution done
+[2026-03-12T02:10:59.852+0000] {cursor.py:1205} INFO - Number of results in first chunk: 1
+[2026-03-12T02:10:59.853+0000] {cursor.py:1028} INFO - query: [PUT file:///tmp/San Jose_2026-03-12.csv @TEMP_STAGE_weather_data_incremental]
+[2026-03-12T02:10:59.963+0000] {cursor.py:1041} INFO - query execution done
+[2026-03-12T02:10:59.968+0000] {cursor.py:1028} INFO - query: [ROLLBACK;]
+[2026-03-12T02:11:00.476+0000] {cursor.py:1041} INFO - query execution done
+[2026-03-12T02:11:00.477+0000] {cursor.py:1205} INFO - Number of results in first chunk: 1
+[2026-03-12T02:11:00.478+0000] {logging_mixin.py:188} INFO - 001003 (42000): 01c2f802-0308-1246-001b-e5430036910a: SQL compilation error:
+syntax error line 1 at position 20 unexpected 'Jose_2026'.
+syntax error line 1 at position 29 unexpected '-'.
+syntax error line 1 at position 32 unexpected '-'.
+[2026-03-12T02:11:00.479+0000] {taskinstance.py:2698} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.8/site-packages/airflow/models/taskinstance.py", line 433, in _execute_task
+    result = execute_callable(context=context, **execute_callable_kwargs)
+  File "/home/airflow/.local/lib/python3.8/site-packages/airflow/decorators/base.py", line 241, in execute
+    return_value = super().execute(context)
+  File "/home/airflow/.local/lib/python3.8/site-packages/airflow/operators/python.py", line 199, in execute
+    return_value = self.execute_callable()
+  File "/home/airflow/.local/lib/python3.8/site-packages/airflow/operators/python.py", line 216, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+  File "/opt/airflow/dags/hw6_placeholder.py", line 159, in load
+    raise e
+  File "/opt/airflow/dags/hw6_placeholder.py", line 154, in load
+    populate_table_via_stage(cur, database, schema, target_table, file_path)      # pass the required parameters to the function
+  File "/opt/airflow/dags/hw6_placeholder.py", line 102, in populate_table_via_stage
+    cur.execute(f"PUT file://{file_path} @{stage_name}")
+  File "/home/airflow/.local/lib/python3.8/site-packages/snowflake/connector/cursor.py", line 1132, in execute
+    Error.errorhandler_wrapper(self.connection, self, error_class, errvalue)
+  File "/home/airflow/.local/lib/python3.8/site-packages/snowflake/connector/errors.py", line 290, in errorhandler_wrapper
+    handed_over = Error.hand_to_other_handler(
+  File "/home/airflow/.local/lib/python3.8/site-packages/snowflake/connector/errors.py", line 345, in hand_to_other_handler
+    cursor.errorhandler(connection, cursor, error_class, error_value)
+  File "/home/airflow/.local/lib/python3.8/site-packages/snowflake/connector/errors.py", line 221, in default_errorhandler
+    raise error_class(
+snowflake.connector.errors.ProgrammingError: 001003 (42000): 01c2f802-0308-1246-001b-e5430036910a: SQL compilation error:
+syntax error line 1 at position 20 unexpected 'Jose_2026'.
+syntax error line 1 at position 29 unexpected '-'.
+syntax error line 1 at position 32 unexpected '-'.
+[2026-03-12T02:11:00.488+0000] {taskinstance.py:1138} INFO - Marking task as FAILED. dag_id=weather_ETL_incremental, task_id=load, execution_date=20260312T021055, start_date=20260312T021057, end_date=20260312T021100
+[2026-03-12T02:11:00.497+0000] {standard_task_runner.py:107} ERROR - Failed to execute job 9 for task load (001003 (42000): 01c2f802-0308-1246-001b-e5430036910a: SQL compilation error:
+syntax error line 1 at position 20 unexpected 'Jose_2026'.
+syntax error line 1 at position 29 unexpected '-'.
+syntax error line 1 at position 32 unexpected '-'.; 376)
+[2026-03-12T02:11:00.517+0000] {local_task_job_runner.py:234} INFO - Task exited with return code 1
+[2026-03-12T02:11:00.526+0000] {taskinstance.py:3280} INFO - 0 downstream tasks scheduled from follow-on schedule check

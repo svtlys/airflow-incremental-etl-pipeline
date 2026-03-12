@@ -116,8 +116,8 @@ def populate_table_via_stage(cur, database, schema, table, file_path):
 
 @task
 def extract(city, longitude, latitude):
-    date_to_fetch =                         # TO DO: use get_logical_date function
-    next_day_of_date_to_fetch =             # TO DO: use get_next_day function to get the next day of date_to_fetch
+    date_to_fetch = get_logical_date()                        # TO DO: use get_logical_date function
+    next_day_of_date_to_fetch = get_next_day(date_to_fetch)   # TO DO: use get_next_day function to get the next day of date_to_fetch
     
     file_path = f"/tmp/{city}_{date_to_fetch}.csv"
     
@@ -132,7 +132,7 @@ def load(file_path, database, schema, target_table):
     next_day_of_date_to_fetch = get_next_day(date_to_fetch)
 
     print(f"========= Updating {date_to_fetch}'s data ===========")
-    cur = return_snowflake_conn("snowflake_con")
+    cur = return_snowflake_conn("snowflake_conn")
 
     try:
         cur.execute("BEGIN;")
@@ -144,10 +144,14 @@ def load(file_path, database, schema, target_table):
         # TO DO:
         # DELETE existing records for the date being fetched to avoid duplicates
         # using date_to_fetch and next_day_of_date_to_fetch to filter the records to be deleted
-        
+        cur.execute(f"""
+        DELETE FROM {database}.{schema}.{target_table}
+        WHERE date >= '{date_to_fetch}'
+        AND date < '{next_day_of_date_to_fetch}'
+        """)
         # TO DO:
         # Call populate_table_via_stage function to load data from the file into the target table in Snowflake
-        populate_table_via_stage()      # pass the required parameters to the function
+        populate_table_via_stage(cur, database, schema, target_table, file_path)      # pass the required parameters to the function
         cur.execute("COMMIT;")
     except Exception as e:
         cur.execute("ROLLBACK;")
@@ -156,20 +160,20 @@ def load(file_path, database, schema, target_table):
 
 
 with DAG(
-    dag_id = 'weather_ETL', # TO DO: add incremental as a suffix to the DAG id
-    start_date = ,          # TO DO: Set the start date to Feb 28, 2026
-    catchup= ,              # TO DO: Set catchup to False
+    dag_id = 'weather_ETL_incremental', # TO DO: add incremental as a suffix to the DAG id
+    start_date = datetime(2026,2,28),          # TO DO: Set the start date to Feb 28, 2026
+    catchup = False,              # TO DO: Set catchup to False
     tags=['ETL'],
     schedule = '30 3 * * *',
     max_active_runs=1
 ) as dag:
-    LATITUDE =              # TO DO: Use Variable.get to get latitude value from Airflow Variables
-    LONGITUDE =             # TO DO: Use Variable.get to get longitude value from Airflow Variables
-    CITY = ""               # TO DO: Set the city name to your coordinates' city name
+    LATITUDE = float(Variable.get('LATITUDE'))             # TO DO: Use Variable.get to get latitude value from Airflow Variables
+    LONGITUDE = float(Variable.get('LONGITUDE'))            # TO DO: Use Variable.get to get longitude value from Airflow Variables
+    CITY = "SanJose"               # TO DO: Set the city name to your coordinates' city name
     
-    database = ""           # TO DO: Set the database name  
-    schema = "raw"
-    target_table = ""       # TO DO: Set the target table name
+    database = "USER_DB_BULLFROG"           # TO DO: Set the database name  
+    schema = "RAW"
+    target_table = "weather_data_incremental"       # TO DO: Set the target table name
 
     file_path = extract(CITY, LONGITUDE, LATITUDE)
     load(file_path, database, schema, target_table)
